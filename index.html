@@ -58,6 +58,7 @@ function warn(t){const p=el('p',t,{className:'date'});app.prepend(p)}
 function el(tag,text,props,kids){const e=Object.assign(document.createElement(tag),props||{});if(text)e.textContent=text;if(kids)e.append(...kids);return e}
 const btn=(t,f,p)=>el('button',t,Object.assign({onclick:f},p));
 let doneView=false,openNew=false;
+const head=q=>q.title+(q.pg?` · стр. ${q.pg}`:'');
 function list(){
   open=null;
   const box=el('div');
@@ -66,13 +67,14 @@ function list(){
     .sort((a,b)=>!!b[1].pin-!!a[1].pin||a[1].title.localeCompare(b[1].title,'ru'))
     ;
     const last=Math.max(0,Math.ceil(found.length/8)-1);page=Math.min(page,last);
-    box.replaceChildren(...found.slice(page*8,page*8+8).map(([id,q])=>{const b=btn(q.title,()=>show(id),{className:'q'+(q.done?' done':'')+(q.pin?' pin':'')});if(q.day)b.append(el('small',date(q.day),{className:'sub'}));if(!q.done)return b;b.style.flex='1';return el('div','',{className:'row'},[b,btn('Вернуть',()=>{q.done=false;saveQ(id);fill()})])}));
+    box.replaceChildren(...found.slice(page*8,page*8+8).map(([id,q])=>{const b=btn(head(q),()=>show(id),{className:'q'+(q.done?' done':'')+(q.pin?' pin':'')});if(q.day)b.append(el('small',date(q.day),{className:'sub'}));if(!q.done)return b;b.style.flex='1';return el('div','',{className:'row'},[b,btn('Вернуть',()=>{q.done=false;saveQ(id);fill()})])}));
     if(!found.length)box.append(el('p','Записей пока нет.'));
     if(last)box.append(el('div','',{className:'row'},[btn('◀',()=>{page--;fill()},{disabled:page===0}),el('span',`${page+1} из ${last+1}`),btn('▶',()=>{page++;fill()},{disabled:page===last})]))};
   const search=el('input','',{placeholder:'Поиск',value:filter,oninput:e=>{filter=e.target.value;page=0;fill()}});
   const name=el('input','',{placeholder:'Новый квест'});
   name.setAttribute('list','names');
-  const add=()=>{const t=name.value.trim();if(!t)return;const id='q'+Date.now();quests[id]={title:t,done:false,entries:[],day};saveQ(id);openNew=false;list()};
+  const num=el('input','',{placeholder:'Страница в игре (необязательно)',inputMode:'numeric'});
+  const add=()=>{const t=name.value.trim();if(!t)return;const id='q'+Date.now();quests[id]={title:t,done:false,entries:[],day,...(num.value.trim()?{pg:num.value.trim()}:{})};saveQ(id);openNew=false;list()};
   const shift=n=>()=>{day=Math.max(1,day+n);put('meta',{day});list()};
   const file=el('input','',{type:'file',accept:'.json',onchange:async e=>{try{names=Object.values(JSON.parse(await e.target.files[0].text())).map(String);ls.set('mwNames',names);list()}catch(x){warn('Не удалось прочитать файл.')}}});
   fill();
@@ -82,7 +84,7 @@ function list(){
     el('details','',{className:'new',open:openNew,ontoggle:e=>{openNew=e.target.open}},[el('summary','✎ Новый квест'),
     el('div',date(day),{className:'date center'}),
     el('div','',{className:'row center'},[btn('−',shift(-1),{className:'step'}),btn('+',shift(1),{className:'step'})]),
-    name,el('datalist','',{id:'names'},names.map(n=>el('option','',{value:n}))),btn('Добавить квест',add),
+    name,el('datalist','',{id:'names'},names.map(n=>el('option','',{value:n}))),num,btn('Добавить квест',add),
     el('details','',{},[el('summary',`Подсказки названий: ${names.length}`),el('p','Загрузите questNames.json:'),file])]),
     el('h1','Список квестов'),search,box,btn(`Завершённые квесты: ${count}`,toggle(true))]));
 }
@@ -94,7 +96,7 @@ function show(id){
   const del=btn('Удалить квест',()=>{if(!sure){sure=true;del.textContent='Точно удалить?';return}delete quests[id];put(id,null);list()});
   const label=el('div',date(day),{className:'date center'});
   const shift=n=>()=>{day=Math.max(1,day+n);put('meta',{day});label.textContent=date(day)};
-  app.replaceChildren(btn('‹ К списку',list),el('h1',q.title),q.day?el('div','Квест начат: '+date(q.day),{className:'center'}):'',...entries,
+  app.replaceChildren(btn('‹ К списку',list),el('h1',head(q)),q.day?el('div','Квест начат: '+date(q.day),{className:'center'}):'',...entries,
     el('div','Дата новой записи:',{className:'center'}),label,
     el('div','',{className:'row center'},[btn('−',shift(-1),{className:'step'}),btn('+',shift(1),{className:'step'})]),
     text,
@@ -102,7 +104,7 @@ function show(id){
       btn(q.pin?'Убрать закладку':'❖ Закладка',()=>{q.pin=!q.pin;if(q.pin)q.done=false;saveQ(id);const t=text.value;show(id);app.querySelector('textarea').value=t}),
       btn(q.done?'Вернуть в активные':'Завершить',()=>{q.done=!q.done;if(q.done)q.pin=false;saveQ(id);show(id)}),del]));
 }
-function load(all){for(const [id,v] of Object.entries(all)){if(id==='meta')day=v.day;else quests[id]={title:v.title,done:!!v.done,pin:!!v.pin,...(v.day?{day:v.day}:{}),entries:[...(v.entries||[])]}}}
+function load(all){for(const [id,v] of Object.entries(all)){if(id==='meta')day=v.day;else quests[id]={title:v.title,done:!!v.done,...(v.pg?{pg:v.pg}:{}),pin:!!v.pin,...(v.day?{day:v.day}:{}),entries:[...(v.entries||[])]}}}
 (async()=>{
   names=ls.get('mwNames')||[];
   try{
