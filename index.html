@@ -96,6 +96,7 @@ main{background:
 :is(.entry,.ed) :is(span[style*="color: rgb(15, 107, 107)"],font[color="#0f6b6b"]){background:#0f6b6b2b;border-radius:4px;padding:0 3px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
 .seal::after{content:'\2756';display:inline-block;width:24px;height:24px;margin-left:8px;vertical-align:middle;border-radius:48% 52% 50% 45%;background:radial-gradient(circle at 35% 30%,#c4452f,#7a1408 70%);color:#f0b9a0;font-size:12px;line-height:24px;text-align:center;box-shadow:0 1px 3px #0009,inset 0 0 0 3px #8e1f10}
 #app .mark.on{transform:scale(1.1);box-shadow:0 0 8px 2px #7a1f10}
+#app .ed span{padding:0}
 </style></head><body><main id="app">Открываю дневник… Если надпись не исчезает, скрипт не запустился или нет связи: откройте страницу по ссылке в Safari.</main>
 <details id="look"><summary>⚙ Оформление</summary>
 <label>Свой фон страницы<input type="file" id="bg" accept="image/*"></label>
@@ -140,13 +141,16 @@ function editor(){
     if(saved&&ed.contains(saved.startContainer)){sel.removeAllRanges();sel.addRange(saved)}
     else{const end=document.createRange();end.selectNodeContents(ed);end.collapse(false);sel.removeAllRanges();sel.addRange(end)}
     if(!sel.isCollapsed){document.execCommand('styleWithCSS',false,true);document.execCommand('foreColor',false,color);sel.collapseToEnd();return}
-    const r=sel.getRangeAt(0),span=el('span','\u200b');span.style.color=color;
+    const r=sel.getRangeAt(0),node=r.startContainer,cur=node.nodeType===3?node.parentNode:node;
+    ed.querySelectorAll('span').forEach(x=>{if(x!==cur&&x.textContent==='\u200b')x.remove()});
+    if(cur!==ed&&cur.tagName==='SPAN'&&cur.textContent==='\u200b'){cur.style.color=color;return}
+    const span=el('span','\u200b');span.style.color=color;
     const host=r.startContainer.parentNode;
     if(host!==ed&&host.tagName==='SPAN'&&r.startOffset===r.startContainer.length)r.setStartAfter(host);
     r.insertNode(span);r.setStart(span.firstChild,1);r.collapse(true);sel.removeAllRanges();sel.addRange(r);saved=r.cloneRange();
   }
   const bar=el('div','',{className:'row'},INK.map(([color,icon,label],k)=>{const b=btn(icon+'\uFE0E',()=>{[...bar.children].forEach(x=>x.classList.toggle('on',x===b));applyInk(color)},{className:'mark m'+k,title:label,ariaLabel:label});
-    b.style.backgroundColor=color;b.onpointerdown=b.onmousedown=e=>e.preventDefault();return b}));
+    b.style.backgroundColor=color;b.onmousedown=e=>e.preventDefault();b.ontouchend=e=>{e.preventDefault();b.onclick(e)};return b}));
   bar.children[0].classList.add('on');
   return {ed,bar};
 }
