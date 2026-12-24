@@ -125,6 +125,11 @@ button:active{transform:scale(.94)}
 }
 @keyframes coverFade{to{opacity:0;visibility:hidden}}
 @keyframes coverFadeNow{to{opacity:0;visibility:hidden}}
+/* завершённые квесты */
+#ribbon{position:absolute;top:0;right:3px;z-index:5;width:30px;height:66px;min-height:0;margin:0;padding:0 0 10px;border:0;border-radius:0;font:700 14px var(--h);color:#f6e3b4;cursor:pointer;background:linear-gradient(90deg,#6d0f08,#b3261a 45%,#7a130b);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
+#ribbon[hidden]{display:none}
+.stamp{display:block;width:max-content;margin:8px auto;padding:2px 18px;color:#a8190c;border:3px double #a8190c;border-radius:6px;font:700 24px var(--h);text-transform:uppercase;letter-spacing:2px;transform:rotate(-6deg);opacity:.9}
+#app .lens{display:block;width:46px;height:42px;margin:4px auto;padding:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%232a1c0e%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226.5%22/%3E%3Cpath%20d%3D%22M15%2015l6%206%22/%3E%3C/svg%3E") center/26px no-repeat}
 </style></head><body><div id="cover" role="button" aria-label="Открыть дневник"><div>Дневник<br>путешественника</div></div><div id="page"><main id="app">Открываю дневник… Если надпись не исчезает, скрипт не запустился или нет связи: откройте страницу по ссылке в Safari.</main></div>
 <details id="look"><summary>⚙ Оформление</summary>
 <label>Свой фон страницы<input type="file" id="bg" accept="image/*"></label>
@@ -140,7 +145,7 @@ const PER_PAGE=8;
 // ---------- состояние ----------
 const app=document.getElementById('app');
 let col=null,quests={},day=1,names=[];
-let open=null,page=0,filter='',doneView=false,openNew=false,writing=false,newMark=0,group=0,groupsOpen=false;
+let searchOpen=false,open=null,page=0,filter='',doneView=false,openNew=false,writing=false,newMark=0,group=0,groupsOpen=false;
 // черновики: переживают перерисовку и переход к списку
 const drafts={},headEdits={},entryEdits=new Map();
 
@@ -252,6 +257,9 @@ function picker(get,set){
 document.addEventListener('click',e=>{if(e.target.closest('.find'))return;groupsOpen=false;const g=document.querySelector('.find .row');if(g&&!group)g.hidden=true});
 
 // ---------- список квестов ----------
+// красная закладка в углу: вход в завершённые квесты и выход из них
+const ribbon=el('button','',{id:'ribbon',type:'button',hidden:true,onclick:()=>{doneView=open!==null?true:!doneView;page=0;filter='';searchOpen=false;list()}});
+document.getElementById('page').append(ribbon);
 function list(){
   if(open!==null)app.scrollTop=0;
   open=null;writing=false;
@@ -269,13 +277,23 @@ function list(){
   const search=el('input','',{placeholder:'Поиск',value:filter,oninput:e=>{filter=e.target.value;page=0;fill()}});
   const groups=picker(()=>group,k=>{group=k;page=0;list()});
   groups.hidden=!(groupsOpen||group);search.onfocus=()=>{groupsOpen=true;groups.hidden=false};
-  const find=el('div','',{className:'find'},[search,groups]);
-  const toggle=v=>()=>{doneView=v;page=0;filter='';list()};
+  search.hidden=!(searchOpen||filter||group);
+  const lens=btn('',()=>{
+    searchOpen=search.hidden;search.hidden=!searchOpen;
+    if(searchOpen){search.focus();return}
+    filter='';search.value='';groupsOpen=false;page=0;
+    if(group){group=0;list();return}
+    groups.hidden=true;fill();
+  },{className:'lens',title:'Поиск',ariaLabel:'Поиск'});
+  const find=el('div','',{className:'find'},[lens,search,groups]);
+  const toggle=v=>()=>{doneView=v;page=0;filter='';searchOpen=false;list()};
+  ribbon.hidden=false;
   fill();
   const count=Object.values(quests).filter(q=>q.done).length;
+  ribbon.textContent=count;ribbon.title=ribbon.ariaLabel=doneView?'К активным квестам':'Завершённые квесты: '+count;
   app.replaceChildren(...(doneView
     ?[btn('‹ К активным квестам',toggle(false)),el('h1','Завершённые квесты'),find,box]
-    :[newQuestForm(),el('h1','Список квестов'),find,box,btn(`Завершённые квесты: ${count}`,toggle(true))]));
+    :[newQuestForm(),el('h1','Список квестов'),find,box]));
 }
 function questLine(id,q,refresh){
   const b=btn(head(q),()=>show(id),{className:'q'+(q.done?' done':'')+(q.pin?' pin':'')});
@@ -365,14 +383,16 @@ function show(id){
   const write=btn('Записать',()=>{writing=true;panel.hidden=false;write.hidden=true},{hidden:!panel.hidden});
   let sure=false;
   const del=btn('Удалить квест',()=>{if(!sure){sure=true;del.textContent='Точно удалить?';return}delete quests[id];delete drafts[id];delete headEdits[id];put(id,null);list()});
+  ribbon.hidden=true;
   app.replaceChildren(
     btn('‹ К списку',list),
+    q.done?el('div','Завершён',{className:'stamp'}):'',
     ...questHead(id,q),
     q.day?el('div','Квест начат: '+date(q.day),{className:'center'}):'',
     ...entries,
     panel,
     row([write,
-      btn(q.pin?'Убрать закладку':'❖ Закладка',()=>{q.pin=!q.pin;if(q.pin)q.done=false;saveQ(id);show(id)}),
+      btn(q.pin?'Убрать из основных':'❖ Выделить основным',()=>{q.pin=!q.pin;if(q.pin)q.done=false;saveQ(id);show(id)}),
       btn(q.done?'Вернуть в активные':'Завершить',()=>{q.done=!q.done;if(q.done)q.pin=false;saveQ(id);show(id)}),
       del]));
 }
