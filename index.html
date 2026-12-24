@@ -37,6 +37,22 @@ h1{border:0}h1::first-letter{font-size:1.6em;color:var(--red)}
 h1::after{content:"\2014\2003\2756\2003\2014";display:block;font-size:18px;color:var(--red)}
 .entry{border:0;padding:0}.entry::after{content:"\2053  \2756  \2053";white-space:pre;display:block;text-align:center;color:var(--red);opacity:.7}
 #look{margin:0 16px 16px;color:#e4cf9f}#look label{display:block;margin:10px 0}#look input{color:inherit;border-color:#e4cf9f;background:none;font-size:15px}#look button{color:inherit;border-color:#e4cf9f}
+
+:root{--paper:#e3d8b8;--edge:#b7a179}
+@media(prefers-color-scheme:dark){:root{--paper:#d3c6a3;--edge:#9d875f}}
+main{background:
+ var(--img,linear-gradient(#0000,#0000)) center/cover,
+ radial-gradient(ellipse 90px 70px at 85% 12%,#8a5a2430,#8a5a2418 60%,#0000 70%),
+ radial-gradient(circle 55px at 12% 46%,#0000 55%,#7a4a1c38 66%,#0000 74%),
+ radial-gradient(ellipse 130px 90px at 70% 74%,#9a6a2e26,#0000 72%),
+ radial-gradient(circle 14px at 24% 82%,#5a32103d,#0000 100%),
+ radial-gradient(circle 7px at 31% 85%,#5a321044,#0000 100%),
+ radial-gradient(ellipse 200px 260px at 30% 20%,#fff6da55,#0000 75%),
+ linear-gradient(174deg,#0000 32%,#fff3 33%,#6b482022 33.6%,#0000 35%),
+ linear-gradient(83deg,#0000 63%,#6b48201c 63.5%,#fff2 64%,#0000 65%),
+ linear-gradient(90deg,#3a220f80,#0000 28px),
+ radial-gradient(ellipse at center,var(--paper) 45%,var(--edge) 92%,#806338);
+ box-shadow:inset 0 0 18px #6b431cbb,inset 0 0 70px #7a552844,3px 3px 0 var(--edge),6px 6px 0 #6b4a28,0 10px 26px #000c}
 </style></head><body><main id="app">Открываю дневник… Если надпись не исчезает, скрипт не запустился или нет связи: откройте страницу по ссылке в Safari.</main>
 <details id="look"><summary>⚙ Оформление</summary>
 <label>Свой фон страницы<input type="file" id="bg" accept="image/*"></label>
