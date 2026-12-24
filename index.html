@@ -50,6 +50,9 @@ main{background:
  linear-gradient(90deg,#3a220f80,#0000 28px),
  radial-gradient(ellipse at center,var(--paper) 45%,var(--edge) 92%,#806338);
  box-shadow:inset 0 0 18px #6b431cbb,inset 0 0 70px #7a552844,3px 3px 0 var(--edge),6px 6px 0 #6b4a28,0 10px 26px #000c}
+.ed{min-height:110px;margin:6px 0;padding:8px 10px;border:2px solid var(--ink);border-radius:3px;background:#fff4;white-space:pre-wrap;overflow-wrap:anywhere;-webkit-user-select:text;user-select:text}
+.ed:empty::before{content:attr(data-hint);opacity:.7}
+#app .mark{width:42px;height:42px;padding:0;color:#f4e6bd;border:2px solid #c9a45c;border-radius:4px;font-size:22px;box-shadow:inset 0 0 8px #0009}
 </style></head><body><main id="app">Открываю дневник… Если надпись не исчезает, скрипт не запустился или нет связи: откройте страницу по ссылке в Safari.</main>
 <details id="look"><summary>⚙ Оформление</summary>
 <label>Свой фон страницы<input type="file" id="bg" accept="image/*"></label>
@@ -72,6 +75,22 @@ function el(tag,text,props,kids){const e=Object.assign(document.createElement(ta
 const btn=(t,f,p)=>el('button',t,Object.assign({onclick:f},p));
 let doneView=false,openNew=false;
 const head=q=>q.title+(q.pg?` · стр. ${q.pg}`:'');
+const INK=[['#2a1c0e','✎','Обычный'],['#6a1fa0','⚡','Молния'],['#9b1c0e','♨','Огонь'],['#1d4f91','❄','Холод'],['#2f6b1e','☠','Яд'],['#9a5200','✚','Лечение'],['#0f6b6b','◉','Иллюзия']];
+const rgb=h=>`rgb(${[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)).join(', ')})`;
+function paint(t){const out=[];let c=0;for(const part of t.split(/([\uE000-\uE006])/)){const k=part.charCodeAt(0)-0xE000;
+  if(part.length===1&&k>=0&&k<7){c=k;continue}if(part){const sp=el('span',part);if(c)sp.style.color=INK[c][0];out.push(sp)}}return out}
+function editor(){
+  const ed=el('div','',{className:'ed',contentEditable:'true'});ed.dataset.hint='Новая запись…';
+  Object.defineProperty(ed,'value',{get(){let out='',c=0;const walk=n=>{for(const x of n.childNodes){
+      if(x.nodeType===3){const k=Math.max(0,INK.findIndex(i=>rgb(i[0])===getComputedStyle(x.parentNode).color));if(k!==c){out+=String.fromCharCode(0xE000+k);c=k}out+=x.data.replace(/\u00a0/g,' ')}
+      else if(x.nodeName==='BR')out+='\n';
+      else{if(/^(DIV|P)$/.test(x.nodeName)&&out&&!out.endsWith('\n'))out+='\n';walk(x)}}};walk(ed);return out},
+    set(v){ed.replaceChildren(...paint(v))}});
+  ed.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
+  const bar=el('div','',{className:'row'},INK.map(([color,icon,label])=>{const b=btn(icon+'\uFE0E',()=>{ed.focus();document.execCommand('styleWithCSS',false,true);document.execCommand('foreColor',false,color)},{className:'mark',title:label,ariaLabel:label});
+    b.style.background=color;b.onpointerdown=b.onmousedown=e=>e.preventDefault();return b}));
+  return {ed,bar};
+}
 function list(){
   open=null;
   const box=el('div');
@@ -103,8 +122,8 @@ function list(){
 }
 function show(id){
   open=id;const q=quests[id];
-  const text=el('textarea','',{placeholder:'Новая запись…'});
-  const entries=[...q.entries].sort((a,b)=>a.day-b.day).map(e=>el('div','',{className:'entry'},[el('div',date(e.day),{className:'date'}),el('p','- '+e.text.replace(/^[-–—]\s*/,''))]));
+  const {ed:text,bar}=editor();
+  const entries=[...q.entries].sort((a,b)=>a.day-b.day).map(e=>el('div','',{className:'entry'},[el('div',date(e.day),{className:'date'}),el('p','',{},paint('- '+e.text.replace(/^([\uE000-\uE006]?)[-–—]\s*/,'$1')))]));
   let sure=false;
   const del=btn('Удалить квест',()=>{if(!sure){sure=true;del.textContent='Точно удалить?';return}delete quests[id];put(id,null);list()});
   const label=el('div',date(day),{className:'date center'});
@@ -112,9 +131,9 @@ function show(id){
   app.replaceChildren(btn('‹ К списку',list),el('h1',head(q)),q.day?el('div','Квест начат: '+date(q.day),{className:'center'}):'',...entries,
     el('div','Дата новой записи:',{className:'center'}),label,
     el('div','',{className:'row center'},[btn('−',shift(-1),{className:'step'}),btn('+',shift(1),{className:'step'})]),
-    text,
+    bar,text,
     el('div','',{className:'row'},[btn('Записать',()=>{const t=text.value.trim();if(!t)return;q.entries.push({day,text:t});saveQ(id);show(id)}),
-      btn(q.pin?'Убрать закладку':'❖ Закладка',()=>{q.pin=!q.pin;if(q.pin)q.done=false;saveQ(id);const t=text.value;show(id);app.querySelector('textarea').value=t}),
+      btn(q.pin?'Убрать закладку':'❖ Закладка',()=>{q.pin=!q.pin;if(q.pin)q.done=false;saveQ(id);const t=text.value;show(id);app.querySelector('.ed').value=t}),
       btn(q.done?'Вернуть в активные':'Завершить',()=>{q.done=!q.done;if(q.done)q.pin=false;saveQ(id);show(id)}),del]));
 }
 function load(all){for(const [id,v] of Object.entries(all)){if(id==='meta')day=v.day;else quests[id]={title:v.title,done:!!v.done,...(v.pg?{pg:v.pg}:{}),pin:!!v.pin,...(v.day?{day:v.day}:{}),entries:[...(v.entries||[])]}}}
