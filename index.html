@@ -107,7 +107,25 @@ button:active{transform:scale(.94)}
 @keyframes ink{from{opacity:0;transform:translateY(6px);filter:blur(2px)}}
 @keyframes pop{50%{transform:scale(1.25)}}
 @keyframes stamp{from{opacity:0;transform:scale(2.2) rotate(-25deg)}}
-</style></head><body><div id="page"><main id="app">Открываю дневник… Если надпись не исчезает, скрипт не запустился или нет связи: откройте страницу по ссылке в Safari.</main></div>
+
+/* ===== обложка при открытии страницы ===== */
+#cover{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;perspective:1400px;cursor:pointer;-webkit-tap-highlight-color:transparent;animation:coverOpen 1s cubic-bezier(.5,0,.3,1) 1.2s forwards}
+#cover div{width:calc(var(--w) - 10px);height:calc(var(--hh) - 11px);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:28px;text-align:center;color:#d9b46a;font:700 34px/1.25 var(--h);transform-origin:left center;border-radius:5px 16px 16px 5px;border:2px solid #a9803f;outline:1px solid #a9803f88;outline-offset:-14px;text-shadow:0 2px 2px #000c;background:linear-gradient(90deg,#000a,#0000 9%,#fff1 11%,#0000 14%),repeating-linear-gradient(47deg,#0000 0 3px,#0002 3px 5px),radial-gradient(circle at 40% 30%,#6b3519,#2a1208 85%);box-shadow:inset 0 0 40px #000b,6px 8px 24px #000c;animation:inherit;animation-name:coverTurn}
+#cover div::before,#cover div::after{content:"\2756";font-size:52px}
+#cover div::after{font-size:26px}
+#cover.now{animation:coverOpenNow .7s ease-in-out forwards}
+#cover.now div{animation-name:coverTurnNow}
+@keyframes coverTurn{to{transform:rotateY(-105deg);opacity:.2}}
+@keyframes coverTurnNow{to{transform:rotateY(-105deg);opacity:.2}}
+@keyframes coverOpen{to{visibility:hidden}}
+@keyframes coverOpenNow{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){
+ #cover{animation:coverFade .5s 1.2s forwards}#cover.now{animation:coverFadeNow .3s forwards}
+ #cover div,#cover.now div{animation:none}
+}
+@keyframes coverFade{to{opacity:0;visibility:hidden}}
+@keyframes coverFadeNow{to{opacity:0;visibility:hidden}}
+</style></head><body><div id="cover" role="button" aria-label="Открыть дневник"><div>Дневник<br>путешественника</div></div><div id="page"><main id="app">Открываю дневник… Если надпись не исчезает, скрипт не запустился или нет связи: откройте страницу по ссылке в Safari.</main></div>
 <details id="look"><summary>⚙ Оформление</summary>
 <label>Свой фон страницы<input type="file" id="bg" accept="image/*"></label>
 <label>Свой шрифт (.ttf, .otf)<input type="file" id="font"></label>
@@ -391,5 +409,12 @@ $('font').onchange=e=>save('font',e.target.files[0]);
 $('icon').onchange=e=>{save($('which').value,e.target.files[0]);e.target.value=''};
 for(const key of ['bg','font','i0','i1','i2','i3','i4','i5','i6'])idb('readonly',s=>s.get(key)).then(b=>b&&apply(key,b)).catch(()=>{});
 $('reset').onclick=async()=>{try{await idb('readwrite',s=>s.clear());location.reload()}catch(x){msg('Не удалось сбросить.')}};
+})();
+</script><script>
+// обложка: касание открывает сразу, после анимации убирается совсем
+(()=>{const c=document.getElementById('cover');let turning=false;
+c.addEventListener('animationstart',()=>{turning=true});
+c.onclick=()=>{if(!turning)c.classList.add('now')};
+c.addEventListener('animationend',e=>{if(e.target===c)c.remove()});
 })();
 </script></body></html>
