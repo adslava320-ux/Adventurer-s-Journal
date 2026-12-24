@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>Дневник путешественника</title>
+<meta name="claude:search" content="Планер квестов на русском в виде старого дневника на пергаменте, в духе Morrowind. Список заданий, рукописные записи по каждому с игровыми датами.">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Cormorant+SC:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#3a2a1a;--paper:#d9c59a;--edge:#b89c69;--ink:#2a1c0e;--red:#7a1f10;--f:"Cormorant Garamond",Georgia,serif;--h:"Cormorant SC",Georgia,serif;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
+@media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#140e08;--paper:#c4ad80;--edge:#8f7648}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 20px/1.35 var(--f)}
+main{margin:8px;min-height:calc(100vh - 90px);padding:16px;border-radius:6px;background:radial-gradient(ellipse at center,var(--paper) 60%,var(--edge));box-shadow:0 0 0 3px #6b5330,0 6px 20px #000a}
+h1{font:700 27px var(--h);text-align:center;margin:0 0 8px;border-bottom:2px solid var(--ink)}
+button,input,textarea,.file{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--ink);border-radius:3px;padding:6px 10px}
+input,textarea{width:100%;margin:6px 0;background:#fff4;border:2px solid var(--ink);font-weight:700}
+::placeholder{color:var(--ink);opacity:1}textarea{min-height:110px}
+.row{display:flex;gap:8px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin:8px 0}
+.q{display:block;width:100%;border:0;text-align:left;color:var(--red);font-weight:700;padding:8px 0}
+.q.pin{position:relative;text-align:center;margin:10px 0;padding:14px 28px;border:4px double var(--red);border-radius:0;background:#7a1f1014}
+.q.pin::before,.q.pin::after{content:'❖';position:absolute;top:50%;transform:translateY(-50%);left:8px}
+.q.pin::after{left:auto;right:8px}
+.done{color:var(--ink);opacity:.55;text-decoration:line-through}
+.date{color:var(--red);font-weight:700;margin-top:12px}
+.entry{margin-bottom:18px;padding-bottom:14px;border-bottom:1px solid #2a1c0e66}
+p{white-space:pre-wrap;overflow-wrap:anywhere;margin:2px 0}
+button:disabled{opacity:.35}
+.center{text-align:center;justify-content:center}.sub{display:block;font-size:15px;color:var(--ink);font-weight:500}.step{min-width:64px}
+details{margin:8px 0 16px}
+.new>summary{list-style:none;text-align:center;font-weight:700;border:2px solid var(--ink);border-radius:3px;padding:10px;cursor:pointer}
+.new>summary::-webkit-details-marker{display:none}.new[open]>summary{margin-bottom:10px}
+</style></head><body><main id="app">Открываю дневник…</main>
+<script>
+const MONTHS=[['Утренней звезды',31],['Восхода солнца',28],['Первого зерна',31],['Руки дождя',30],['Второго зерна',31],['Середины года',30],['Высокого солнца',31],['Последнего зерна',31],['Огня очага',30],['Начала морозов',31],['Заката солнца',30],['Вечерней звезды',31]];
+function date(day){let m=7,d=15+day,y=427;while(d>MONTHS[m][1]){d-=MONTHS[m][1];if(++m>11){m=0;y++}}return `${d} ${MONTHS[m][0]}, ${y} 3Э (день ${day})`}
+const app=document.getElementById('app');
+let col=null,quests={},day=1,names=[],open=null,page=0,filter='';
+const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}}};
+let chain=Promise.resolve();
+function put(id,val){
+  if(col){chain=chain.then(()=>val?col.doc(id).set(val):col.doc(id).delete()).catch(()=>warn('Не удалось сохранить. Проверьте сеть.'))}
+  else{const all=ls.get('mw')||{};if(val)all[id]=val;else delete all[id];if(!ls.set('mw',all))warn('Не удалось сохранить на этом устройстве.')}
+}
+const saveQ=id=>put(id,quests[id]);
+function warn(t){const p=el('p',t,{className:'date'});app.prepend(p)}
+function el(tag,text,props,kids){const e=Object.assign(document.createElement(tag),props||{});if(text)e.textContent=text;if(kids)e.append(...kids);return e}
+const btn=(t,f,p)=>el('button',t,Object.assign({onclick:f},p));
+let doneView=false,openNew=false;
+function list(){
+  open=null;
+  const box=el('div');
+  const fill=()=>{const found=Object.entries(quests)
+    .filter(([,q])=>q.done===doneView&&q.title.toLowerCase().includes(filter.toLowerCase()))
+    .sort((a,b)=>!!b[1].pin-!!a[1].pin||a[1].title.localeCompare(b[1].title,'ru'))
+    ;
+    const last=Math.max(0,Math.ceil(found.length/8)-1);page=Math.min(page,last);
+    box.replaceChildren(...found.slice(page*8,page*8+8).map(([id,q])=>{const b=btn(q.title,()=>show(id),{className:'q'+(q.done?' done':'')+(q.pin?' pin':'')});if(q.day)b.append(el('small',date(q.day),{className:'sub'}));if(!q.done)return b;b.style.flex='1';return el('div','',{className:'row'},[b,btn('Вернуть',()=>{q.done=false;saveQ(id);fill()})])}));
+    if(!found.length)box.append(el('p','Записей пока нет.'));
+    if(last)box.append(el('div','',{className:'row'},[btn('◀',()=>{page--;fill()},{disabled:page===0}),el('span',`${page+1} из ${last+1}`),btn('▶',()=>{page++;fill()},{disabled:page===last})]))};
+  const search=el('input','',{placeholder:'Поиск',value:filter,oninput:e=>{filter=e.target.value;page=0;fill()}});
+  const name=el('input','',{placeholder:'Новый квест'});
+  name.setAttribute('list','names');
+  const add=()=>{const t=name.value.trim();if(!t)return;const id='q'+Date.now();quests[id]={title:t,done:false,entries:[],day};saveQ(id);openNew=false;list()};
+  const shift=n=>()=>{day=Math.max(1,day+n);put('meta',{day});list()};
+  const file=el('input','',{type:'file',accept:'.json',onchange:async e=>{try{names=Object.values(JSON.parse(await e.target.files[0].text())).map(String);ls.set('mwNames',names);list()}catch(x){warn('Не удалось прочитать файл.')}}});
+  fill();
+  const toggle=v=>()=>{doneView=v;page=0;filter='';list()};
+  const count=Object.values(quests).filter(q=>q.done).length;
+  app.replaceChildren(...(doneView?[btn('‹ К активным квестам',toggle(false)),el('h1','Завершённые квесты'),search,box]:[
+    el('details','',{className:'new',open:openNew,ontoggle:e=>{openNew=e.target.open}},[el('summary','✎ Новый квест'),
+    el('div',date(day),{className:'date center'}),
+    el('div','',{className:'row center'},[btn('−',shift(-1),{className:'step'}),btn('+',shift(1),{className:'step'})]),
+    name,el('datalist','',{id:'names'},names.map(n=>el('option','',{value:n}))),btn('Добавить квест',add),
+    el('details','',{},[el('summary',`Подсказки названий: ${names.length}`),el('p','Загрузите questNames.json:'),file])]),
+    el('h1','Список квестов'),search,box,btn(`Завершённые квесты: ${count}`,toggle(true))]));
+}
+function show(id){
+  open=id;const q=quests[id];
+  const text=el('textarea','',{placeholder:'Новая запись…'});
+  const entries=[...q.entries].sort((a,b)=>a.day-b.day).map(e=>el('div','',{className:'entry'},[el('div',date(e.day),{className:'date'}),el('p','- '+e.text.replace(/^[-–—]\s*/,''))]));
+  let sure=false;
+  const del=btn('Удалить квест',()=>{if(!sure){sure=true;del.textContent='Точно удалить?';return}delete quests[id];put(id,null);list()});
+  const label=el('div',date(day),{className:'date center'});
+  const shift=n=>()=>{day=Math.max(1,day+n);put('meta',{day});label.textContent=date(day)};
+  app.replaceChildren(btn('‹ К списку',list),el('h1',q.title),q.day?el('div','Квест начат: '+date(q.day),{className:'center'}):'',...entries,
+    el('div','Дата новой записи:',{className:'center'}),label,
+    el('div','',{className:'row center'},[btn('−',shift(-1),{className:'step'}),btn('+',shift(1),{className:'step'})]),
+    text,
+    el('div','',{className:'row'},[btn('Записать',()=>{const t=text.value.trim();if(!t)return;q.entries.push({day,text:t});saveQ(id);show(id)}),
+      btn(q.pin?'Убрать закладку':'❖ Закладка',()=>{q.pin=!q.pin;if(q.pin)q.done=false;saveQ(id);const t=text.value;show(id);app.querySelector('textarea').value=t}),
+      btn(q.done?'Вернуть в активные':'Завершить',()=>{q.done=!q.done;if(q.done)q.pin=false;saveQ(id);show(id)}),del]));
+}
+function load(all){for(const [id,v] of Object.entries(all)){if(id==='meta')day=v.day;else quests[id]={title:v.title,done:!!v.done,pin:!!v.pin,...(v.day?{day:v.day}:{}),entries:[...(v.entries||[])]}}}
+(async()=>{
+  names=ls.get('mwNames')||[];
+  try{
+    const db=window.claude&&await claude.use('db'),user=window.claude&&await claude.use('user');
+    if(db&&user){col=db.collection('data/users/'+await user.id());const s=await col.get();load(Object.fromEntries(s.docs.map(d=>[d.id,d.data()])))}
+    else load(ls.get('mw')||{});
+    list();
+    if(!col)warn('Записи хранятся только в этом браузере.');
+  }catch(e){app.textContent='Не удалось открыть дневник. Проверьте сеть и обновите страницу.'}
+})();
+</script></body></html>
