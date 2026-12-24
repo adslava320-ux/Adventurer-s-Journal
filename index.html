@@ -139,12 +139,47 @@ main::-webkit-scrollbar{display:none}
  url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27300%27%3E%3Cfilter%20id%3D%27n%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.75%27%20numOctaves%3D%273%27%20seed%3D%273%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.45%200%200%200%200%200.28%200%200%200%200%200.1%200.9%200%200%200%20-0.38%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),
  url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27300%27%3E%3Cfilter%20id%3D%27n%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.012%20.018%27%20numOctaves%3D%273%27%20seed%3D%278%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%200.6%200%200%200%200%200.35%200%200%200%200%200.1%201.1%200%200%200%20-0.46%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),
  url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27300%27%20height%3D%27300%27%3E%3Cfilter%20id%3D%27n%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.01%27%20numOctaves%3D%273%27%20seed%3D%2721%27%20stitchTiles%3D%27stitch%27/%3E%3CfeColorMatrix%20values%3D%270%200%200%200%201%200%200%200%200%200.96%200%200%200%200%200.84%201.2%200%200%200%20-0.50%27/%3E%3C/filter%3E%3Crect%20width%3D%27100%25%27%20height%3D%27100%25%27%20filter%3D%27url%28%23n%29%27/%3E%3C/svg%3E"),
- linear-gradient(90deg,#4a280f88,#0000 26px),
+ linear-gradient(270deg,#4a280f88,#0000 26px),
  radial-gradient(ellipse 75% 45% at 55% 42%,#fff1cc88,#0000),
  radial-gradient(ellipse at center,#0000 55%,#8a511c55 85%,#5e3210aa),
  var(--paper);
  background-origin:border-box;
  box-shadow:inset 0 0 14px #6b3a12cc,inset 0 0 50px #8a511c55,3px 3px 0 var(--edge),6px 6px 0 #6b4a28,0 10px 26px #000c}
+
+/* книга: кожаная обложка и края страниц */
+#page{margin:5px 5px 6px;padding:9px 15px 13px 15px;border-radius:7px 12px 12px 7px;
+ background:linear-gradient(90deg,#0000 0 3px,#0009 7px,#c9874a33 10px,#0007 13px,#0000 18px),
+ radial-gradient(ellipse at center,#0000 55%,#0008),
+ url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27l%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.09%27%20numOctaves%3D%274%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27/%3E%3CfeDiffuseLighting%20surfaceScale%3D%272.2%27%20lighting-color%3D%27%237a4424%27%3E%3CfeDistantLight%20azimuth%3D%27225%27%20elevation%3D%2748%27/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect%20width%3D%27180%27%20height%3D%27180%27%20filter%3D%27url%28%23l%29%27/%3E%3C/svg%3E"),#4a2814;
+ box-shadow:0 0 0 1px #160b04,inset 0 0 0 1px #b9824a55,0 8px 20px #000c}
+#page main{margin:0;border-radius:2px 7px 7px 2px;padding-left:22px;padding-right:12px;
+ box-shadow:inset 9px 0 12px -6px #3a1f0acc,inset 0 0 14px #6b3a12aa,inset 0 0 46px #8a511c55,
+ 1px 1px 0 #7d6038,2px 2px 0 #e2cc9c,3px 3px 0 #80623a,4px 4px 0 #d6bd8a,5px 5px 0 #735732,6px 6px 0 #c5a975,7px 8px 6px #000a}
+#page::before{top:14px;left:38px;right:30px}
+#page::after{bottom:18px;left:38px;right:30px}
+/* прошивка по краю обложки */
+#page{outline:1px dashed #d8b47899;outline-offset:-5px}
+
+/* корешок справа и следующая страница */
+#page{padding:9px 26px 13px 11px;border-radius:12px 5px 5px 12px}
+#page{background:
+ repeating-linear-gradient(180deg,#0000 0 70px,#3a2210 70px 82px,#0000 82px 150px) right 17px top/2px 100% no-repeat,
+ linear-gradient(90deg,#3a1f0add,#8a623a 4px,#d9c093 11px,#c7a873) right top 10px/18px calc(100% - 22px) no-repeat,
+ radial-gradient(ellipse at center,#0000 55%,#0008),
+ url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27180%27%20height%3D%27180%27%3E%3Cfilter%20id%3D%27l%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%27.09%27%20numOctaves%3D%274%27%20seed%3D%277%27%20stitchTiles%3D%27stitch%27/%3E%3CfeDiffuseLighting%20surfaceScale%3D%272.2%27%20lighting-color%3D%27%237a4424%27%3E%3CfeDistantLight%20azimuth%3D%27225%27%20elevation%3D%2748%27/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect%20width%3D%27180%27%20height%3D%27180%27%20filter%3D%27url%28%23l%29%27/%3E%3C/svg%3E"),#4a2814}
+#page main{border-radius:7px 1px 1px 7px;padding-left:16px;padding-right:18px;
+ box-shadow:inset -12px 0 14px -7px #3a1f0acc,inset 0 0 14px #6b3a12aa,inset 0 0 46px #8a511c55,
+ -1px 1px 0 #7d6038,-2px 2px 0 #e2cc9c,-3px 3px 0 #80623a,-4px 4px 0 #d6bd8a,-5px 5px 0 #735732,-6px 7px 6px #000a}
+#page::before,#page::after{left:34px;right:40px}
+/* цветные чернила = тёмный текст с карандашным подчёркиванием */
+#app .entry p,#app .ed{line-height:1.65}
+#app .ed [style*="106, 31, 160"],#app .entry [style*="106, 31, 160"],#app .ed [style*="155, 28, 14"],#app .entry [style*="155, 28, 14"],#app .ed [style*="29, 79, 145"],#app .entry [style*="29, 79, 145"],#app .ed [style*="47, 107, 30"],#app .entry [style*="47, 107, 30"],#app .ed [style*="154, 82, 0"],#app .entry [style*="154, 82, 0"],#app .ed [style*="15, 107, 107"],#app .entry [style*="15, 107, 107"]{-webkit-text-fill-color:var(--ink);background-repeat:repeat-x;background-position:left bottom;background-size:24px 8px;padding-bottom:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+#app .ed [style*="106, 31, 160"],#app .entry [style*="106, 31, 160"]{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%278%27%3E%3Cpath%20d%3D%27M0%205L5%202%208%206%2013%201%2016%206%2020%203%2024%205%27%20fill%3D%27none%27%20stroke%3D%27%236a1fa0%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20/%3E%3Cpath%20d%3D%27M1%206.5h9M14%206h8%27%20stroke%3D%27%236a1fa0%27%20stroke-width%3D%27.6%27%20opacity%3D%27.45%27/%3E%3C/svg%3E")}
+#app .ed [style*="155, 28, 14"],#app .entry [style*="155, 28, 14"]{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%278%27%3E%3Cpath%20d%3D%27M0%205Q4%206%206%201Q7%205%2012%205T18%202Q19%205%2024%205%27%20fill%3D%27none%27%20stroke%3D%27%239b1c0e%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20/%3E%3Cpath%20d%3D%27M1%206.5h9M14%206h8%27%20stroke%3D%27%239b1c0e%27%20stroke-width%3D%27.6%27%20opacity%3D%27.45%27/%3E%3C/svg%3E")}
+#app .ed [style*="29, 79, 145"],#app .entry [style*="29, 79, 145"]{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%278%27%3E%3Cpath%20d%3D%27M0%204h24M6%201l4%206M10%201L6%207M18%202v4%27%20fill%3D%27none%27%20stroke%3D%27%231d4f91%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20/%3E%3Cpath%20d%3D%27M1%206.5h9M14%206h8%27%20stroke%3D%27%231d4f91%27%20stroke-width%3D%27.6%27%20opacity%3D%27.45%27/%3E%3C/svg%3E")}
+#app .ed [style*="47, 107, 30"],#app .entry [style*="47, 107, 30"]{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%278%27%3E%3Cpath%20d%3D%27M0%203Q6%201%2012%203T24%203M7%204v3M18%204v1%27%20fill%3D%27none%27%20stroke%3D%27%232f6b1e%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20/%3E%3Cpath%20d%3D%27M1%206.5h9M14%206h8%27%20stroke%3D%27%232f6b1e%27%20stroke-width%3D%27.6%27%20opacity%3D%27.45%27/%3E%3C/svg%3E")}
+#app .ed [style*="154, 82, 0"],#app .entry [style*="154, 82, 0"]{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%278%27%3E%3Cpath%20d%3D%27M0%202Q12%203.5%2024%202M0%206Q12%204.5%2024%206%27%20fill%3D%27none%27%20stroke%3D%27%239a5200%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20/%3E%3Cpath%20d%3D%27M1%206.5h9M14%206h8%27%20stroke%3D%27%239a5200%27%20stroke-width%3D%27.6%27%20opacity%3D%27.45%27/%3E%3C/svg%3E")}
+#app .ed [style*="15, 107, 107"],#app .entry [style*="15, 107, 107"]{background-image:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%2724%27%20height%3D%278%27%3E%3Cpath%20d%3D%27M0%204Q3%200%206%204T12%204T18%204T24%204%27%20fill%3D%27none%27%20stroke%3D%27%230f6b6b%27%20stroke-width%3D%271.7%27%20stroke-linecap%3D%27round%27%20stroke-dasharray%3D%275%203%27/%3E%3Cpath%20d%3D%27M1%206.5h9M14%206h8%27%20stroke%3D%27%230f6b6b%27%20stroke-width%3D%27.6%27%20opacity%3D%27.45%27/%3E%3C/svg%3E")}
 </style></head><body><div id="page"><main id="app">Открываю дневник… Если надпись не исчезает, скрипт не запустился или нет связи: откройте страницу по ссылке в Safari.</main></div>
 <details id="look"><summary>⚙ Оформление</summary>
 <label>Свой фон страницы<input type="file" id="bg" accept="image/*"></label>
