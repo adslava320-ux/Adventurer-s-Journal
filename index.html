@@ -97,6 +97,17 @@ main{background:
 .seal::after{content:'\2756';display:inline-block;width:24px;height:24px;margin-left:8px;vertical-align:middle;border-radius:48% 52% 50% 45%;background:radial-gradient(circle at 35% 30%,#c4452f,#7a1408 70%);color:#f0b9a0;font-size:12px;line-height:24px;text-align:center;box-shadow:0 1px 3px #0009,inset 0 0 0 3px #8e1f10}
 #app .mark.on{transform:scale(1.1);box-shadow:0 0 8px 2px #7a1f10}
 #app .ed span{padding:0}
+@media(prefers-reduced-motion:no-preference){
+#app>*{animation:ink .3s ease-out}
+.q.pin::before,.q.pin::after{animation:glow 2.4s ease-in-out infinite}
+button{transition:transform .12s}button:active{transform:scale(.94)}
+#app .mark.on{animation:pop .28s ease-out}
+.seal::after{animation:stamp .4s ease-out}
+}
+@keyframes ink{from{opacity:0;transform:translateY(6px);filter:blur(2px)}}
+@keyframes pop{50%{transform:scale(1.25)}}
+@keyframes stamp{from{opacity:0;transform:scale(2.2) rotate(-25deg)}}
+@keyframes glow{50%{opacity:.35}}
 </style></head><body><main id="app">Открываю дневник… Если надпись не исчезает, скрипт не запустился или нет связи: откройте страницу по ссылке в Safari.</main>
 <details id="look"><summary>⚙ Оформление</summary>
 <label>Свой фон страницы<input type="file" id="bg" accept="image/*"></label>
