@@ -4,7 +4,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Дневник путешественника</title>
 <meta name="claude:search" content="Планер квестов на русском в виде старого дневника на пергаменте, в духе Morrowind. Список заданий, рукописные записи по каждому с игровыми датами.">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;700&family=Cormorant+SC:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Unicase:wght@700&family=Kurale&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#3a2a1a;--paper:#d9c59a;--edge:#b89c69;--ink:#2a1c0e;--red:#7a1f10;--f:"Cormorant Garamond",Georgia,serif;--h:"Cormorant SC",Georgia,serif;box-sizing:border-box;padding:env(safe-area-inset-top,0) 0 env(safe-area-inset-bottom,0)}
 @media(prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#140e08;--paper:#c4ad80;--edge:#8f7648}}
@@ -29,7 +29,19 @@ button:disabled{opacity:.35}
 details{margin:8px 0 16px}
 .new>summary{list-style:none;text-align:center;font-weight:700;border:2px solid var(--ink);border-radius:3px;padding:10px;cursor:pointer}
 .new>summary::-webkit-details-marker{display:none}.new[open]>summary{margin-bottom:10px}
-</style></head><body><main id="app">Открываю дневник…</main>
+
+:root{--f:"Kurale",Georgia,serif;--h:"Cormorant Unicase",Georgia,serif}
+body{font-weight:400;font-size:19px;background:repeating-linear-gradient(47deg,#0000 0 3px,#0002 3px 5px),radial-gradient(circle at 30% 20%,#5a2f18,#1c0d06 80%);background-attachment:fixed}
+main{margin:12px 10px;padding:18px 16px 18px 28px;border-radius:4px 14px 14px 4px;background:var(--img,linear-gradient(#0000,#0000)) center/cover,linear-gradient(90deg,#3a220f99,#0000 26px),radial-gradient(ellipse at center,var(--paper) 55%,var(--edge));box-shadow:inset 0 0 40px #5a3a1a88,3px 3px 0 var(--edge),6px 6px 0 #6b4a28,0 0 0 1px #c9a45c,0 10px 26px #000c}
+h1{border:0}h1::first-letter{font-size:1.6em;color:var(--red)}
+h1::after{content:"\2014\2003\2756\2003\2014";display:block;font-size:18px;color:var(--red)}
+.entry{border:0;padding:0}.entry::after{content:"\2053  \2756  \2053";white-space:pre;display:block;text-align:center;color:var(--red);opacity:.7}
+#look{margin:0 16px 16px;color:#e4cf9f}#look label{display:block;margin:10px 0}#look input{color:inherit;border-color:#e4cf9f;background:none;font-size:15px}#look button{color:inherit;border-color:#e4cf9f}
+</style></head><body><main id="app">Открываю дневник… Если надпись не исчезает, скрипт не запустился или нет связи: откройте страницу по ссылке в Safari.</main>
+<details id="look"><summary>⚙ Оформление</summary>
+<label>Свой фон страницы<input type="file" id="bg" accept="image/*"></label>
+<label>Свой шрифт (.ttf, .otf)<input type="file" id="font"></label>
+<button id="reset">Вернуть обычное</button><p id="lookMsg"></p></details>
 <script>
 const MONTHS=[['Утренней звезды',31],['Восхода солнца',28],['Первого зерна',31],['Руки дождя',30],['Второго зерна',31],['Середины года',30],['Высокого солнца',31],['Последнего зерна',31],['Огня очага',30],['Начала морозов',31],['Заката солнца',30],['Вечерней звезды',31]];
 function date(day){let m=7,d=15+day,y=427;while(d>MONTHS[m][1]){d-=MONTHS[m][1];if(++m>11){m=0;y++}}return `${d} ${MONTHS[m][0]}, ${y} 3Э (день ${day})`}
@@ -100,5 +112,22 @@ function load(all){for(const [id,v] of Object.entries(all)){if(id==='meta')day=v
     list();
     if(!col)warn('Записи хранятся только в этом браузере.');
   }catch(e){app.textContent='Не удалось открыть дневник. Проверьте сеть и обновите страницу.'}
+})();
+</script><script>
+(()=>{
+const root=document.documentElement.style,msg=t=>document.getElementById('lookMsg').textContent=t;
+const idb=(mode,fn)=>new Promise((ok,no)=>{const o=indexedDB.open('mwLook',1);o.onupgradeneeded=()=>o.result.createObjectStore('f');o.onerror=no;
+  o.onsuccess=()=>{const t=o.result.transaction('f',mode),r=fn(t.objectStore('f'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=no}});
+async function apply(key,blob){
+  if(key==='bg'){const url=URL.createObjectURL(blob),i=new Image();i.src=url;await i.decode();root.setProperty('--img',`url("${url}")`)}
+  else{const face=new FontFace('mwUser',await blob.arrayBuffer());await face.load();document.fonts.add(face);root.setProperty('--f','mwUser,serif');root.setProperty('--h','mwUser,serif')}
+}
+for(const key of ['bg','font']){
+  document.getElementById(key).onchange=async e=>{const file=e.target.files[0];if(!file)return;
+    try{await apply(key,file)}catch(x){msg('Этот файл не подходит.');return}
+    try{await idb('readwrite',s=>s.put(file,key));msg('Сохранено на этом устройстве.')}catch(x){msg('Применено, но сохранить не удалось.')}};
+  idb('readonly',s=>s.get(key)).then(b=>b&&apply(key,b)).catch(()=>{});
+}
+document.getElementById('reset').onclick=async()=>{try{await idb('readwrite',s=>s.clear());location.reload()}catch(x){msg('Не удалось сбросить.')}};
 })();
 </script></body></html>
