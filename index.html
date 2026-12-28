@@ -4,10 +4,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Дневник путешественника</title>
 <meta name="claude:search" content="Планер квестов на русском в виде старого дневника на пергаменте, в духе Morrowind. Список заданий, рукописные записи по каждому с игровыми датами.">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Unicase:wght@700&family=Kurale&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600&family=Cormorant+SC:wght@400;600&family=Kurale&display=swap" rel="stylesheet">
 <style>
 /* ===== переменные ===== */
-:root{--paper:#e6cc9a;--edge:#c39a62;--ink:#2a1c0e;--red:#7a1f10;--f:"Kurale",Georgia,serif;--h:"Cormorant Unicase",Georgia,serif;
+:root{--paper:#e6cc9a;--edge:#c39a62;--ink:#2a1c0e;--red:#7a1f10;--f:"Cormorant Garamond","Kurale",Georgia,serif;--h:"Cormorant SC","Cormorant Garamond",Georgia,serif;
  /* телефон сохраняет книжную пропорцию; на больших экранах книга расширяется */--w:min(100vw,56.25vh);--hh:min(100vh,177.78vw);box-sizing:border-box}
 @supports(height:100svh){:root{--w:min(100vw,56.25svh);--hh:min(100svh,177.78vw)}}
 @media(min-width:700px){:root{--w:min(94vw,980px);--hh:min(92vh,900px)}}
@@ -130,7 +130,7 @@ button:active{transform:scale(.94)}
 /* завершённые квесты */
 #ribbon{position:absolute;top:0;right:3px;z-index:5;width:30px;height:66px;min-height:0;margin:0;padding:0 0 10px;border:0;border-radius:0;font:700 14px var(--h);color:#f6e3b4;cursor:pointer;background:linear-gradient(90deg,#6d0f08,#b3261a 45%,#7a130b);clip-path:polygon(0 0,100% 0,100% 100%,50% 80%,0 100%)}
 #ribbon[hidden]{display:none}
-.stamp{display:block;width:max-content;margin:14px auto 10px;padding:2px 10px;color:#b21d12;font:700 clamp(30px,7vw,42px)/1.05 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;text-transform:none;letter-spacing:-1px;text-align:center;transform:rotate(-7deg);opacity:.92;text-shadow:1px 1px 0 #7d140b,2px 1px 0 #d65a40}
+.stamp{display:block;width:max-content;margin:14px auto 10px;padding:2px 10px;color:#b21d12;font:500 clamp(30px,7vw,42px)/1.05 "Segoe Print","Bradley Hand","Comic Sans MS",cursive;text-transform:none;letter-spacing:-1px;text-align:center;transform:rotate(-7deg);opacity:.92;text-shadow:1px 1px 0 #7d140b,2px 1px 0 #d65a40}
 #app .lens{display:block;width:46px;height:42px;margin:4px auto;padding:0;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2024%2024%22%20fill%3D%22none%22%20stroke%3D%22%232a1c0e%22%20stroke-width%3D%222.4%22%20stroke-linecap%3D%22round%22%3E%3Ccircle%20cx%3D%2210%22%20cy%3D%2210%22%20r%3D%226.5%22/%3E%3Cpath%20d%3D%22M15%2015l6%206%22/%3E%3C/svg%3E") center/26px no-repeat}
 </style></head><body><div id="cover" role="button" aria-label="Открыть дневник"><div>Дневник<br>путешественника</div></div><div id="page"><main id="app">Открываю дневник… Если надпись не исчезает, скрипт не запустился или нет связи: откройте страницу по ссылке в Safari.</main></div>
 <details id="look"><summary>⚙ Оформление</summary>
